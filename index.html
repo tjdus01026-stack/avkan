@@ -178,7 +178,6 @@ html[data-flow="stack"] .k-ink .note{max-width:60cqw}
     <span class="off" aria-disabled="true">Shop <em>Coming soon</em></span>
   </nav>
 </div>
-<div class="hint" id="hint" aria-hidden="true">Scroll</div>
 
 <section class="info" id="info" hidden aria-label="About AVKAN">
   <div class="top">
@@ -877,7 +876,6 @@ html[data-flow="stack"] .k-ink .note{max-width:60cqw}
   addEventListener('keydown', e => { if (e.key === 'Escape' && !film.hidden) setFilm(false); });
 
   /* ---------- start ---------- */
-  if (matchMedia('(pointer: coarse)').matches) document.getElementById('hint').textContent = 'Swipe up';
   if (location.hash === '#archive'){ goArchive(true); }
   else { hero.play(); hero.shoot(reduce ? 0 : 650); }
   addEventListener('hashchange', () => { if (location.hash === '#archive') goArchive(); else goHome(); });
@@ -888,7 +886,6 @@ html[data-flow="stack"] .k-ink .note{max-width:60cqw}
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     roll();
     NAV.forEach((b, i) => { SCR.lock(b, 1300 + i*80); SCR.into(b, {dur: 1100, delay: i*80}); });
-    SCR.into(document.getElementById('hint'), {dur: 1100, delay: 300});
   });
 })();
 </script>
