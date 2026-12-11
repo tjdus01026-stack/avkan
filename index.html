@@ -125,7 +125,16 @@ html:not([data-view="home"]) .hint,html[data-info="open"] .hint{opacity:0}
 .film .play svg{width:11px;height:13px;fill:currentColor}
 .film .play:focus-visible > span{background:var(--cream);color:var(--red)}
 .film.playing .play{opacity:0}
-.film figcaption{display:flex;justify-content:space-between;gap:16px;color:var(--cream-soft)}
+.film figcaption{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--cream-soft)}
+.film figcaption .ctl{display:flex;align-items:center;gap:20px}
+.film figcaption button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--cream-soft);background:none;border:0;padding:6px 0;margin:0;cursor:pointer;transition:color .2s}
+.film figcaption button:hover,.film figcaption button[aria-pressed="true"]{color:var(--cream)}
+.film figcaption button:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+/* full screen: the screen box fills the display; the whole frame stays in view on black */
+.film .screen:fullscreen{width:100%;height:100%;aspect-ratio:auto;background:#000}
+.film .screen:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto;background:#000}
+.film .screen:fullscreen video{object-fit:contain}
+.film .screen:-webkit-full-screen video{object-fit:contain}
 html[data-film="open"] .menu{place-items:start center;padding-top:calc(10px + env(safe-area-inset-top,0px));color:var(--cream)!important}
 html[data-film="open"] .menu nav{text-shadow:none}
 html[data-film="open"] .mark-sh{filter:none}
@@ -200,7 +209,7 @@ html[data-flow="stack"] .k-ink .note{max-width:60cqw}
       <video id="filmVid" src="avkan-film.mp4" poster="avkan-film-poster.jpg" playsinline muted preload="metadata"></video>
       <button type="button" class="play" id="filmPlay" aria-label="Play film"><span><svg viewBox="0 0 11 13" aria-hidden="true"><path d="M0 0L11 6.5L0 13Z"/></svg><span id="filmLbl">Play</span></span></button>
     </div>
-    <figcaption class="cap"><span>FW26 Film</span><span id="filmTime">00:00 / 00:13</span></figcaption>
+    <figcaption class="cap"><span>FW26 Film</span><span class="ctl"><button type="button" id="filmLoop" aria-pressed="true">Loop on</button><button type="button" id="filmFs">Full screen</button><span id="filmTime">00:00 / 00:13</span></span></figcaption>
   </figure>
 </section>
 
@@ -873,7 +882,23 @@ html[data-flow="stack"] .k-ink .note{max-width:60cqw}
     }
   }
   filmBtn.addEventListener('click', () => setFilm(film.hidden));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !film.hidden) setFilm(false); });
+  // continuous play: on by default, switchable
+  const loopBtn = document.getElementById('filmLoop'), fsBtn = document.getElementById('filmFs'), screen = film.querySelector('.screen');
+  vid.loop = true;
+  loopBtn.addEventListener('click', () => {
+    vid.loop = !vid.loop;
+    loopBtn.setAttribute('aria-pressed', vid.loop);
+    SCR.to(loopBtn, vid.loop ? 'Loop on' : 'Loop off', {dur: 380});
+  });
+  // full screen: the screen box (video + play button) takes the whole display; iPhone falls back to the system player
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  fsBtn.addEventListener('click', () => {
+    if (fsEl()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const req = screen.requestFullscreen || screen.webkitRequestFullscreen;
+    if (req){ const p = req.call(screen); if (p && p.catch) p.catch(() => {}); }
+    else if (vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !film.hidden && !fsEl()) setFilm(false); });
 
   /* ---------- start ---------- */
   if (location.hash === '#archive'){ goArchive(true); }
